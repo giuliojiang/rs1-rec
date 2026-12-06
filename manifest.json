@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-22T20:27:02.836Z",
+  "generated": "2026-12-06T20:18:21.226Z",
   "folders": [
     {
       "name": "2026 mercato 1",
@@ -12,6 +12,28 @@
         "rs1-m1-06.mp3",
         "rs1-m1-07.mp3",
         "rs1-m1-08.mp3"
+      ]
+    },
+    {
+      "name": "2026 mercato 2",
+      "title": "2026 Mercato 2",
+      "files": [
+        "mercato2-01.mp3",
+        "mercato2-02.mp3",
+        "mercato2-03.mp3",
+        "mercato2-04.mp3",
+        "mercato2-05.mp3",
+        "mercato2-06.mp3",
+        "mercato2-07.mp3",
+        "mercato2-08.mp3",
+        "mercato2-09.mp3",
+        "mercato2-10.mp3",
+        "mercato2-11.mp3",
+        "mercato2-12.mp3",
+        "mercato2-13.mp3",
+        "mercato2-14.mp3",
+        "mercato2-15.mp3",
+        "mercato2-16.mp3"
       ]
     }
   ]
