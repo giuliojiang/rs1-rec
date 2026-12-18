@@ -44,6 +44,11 @@ article button.active{background:#62b99e36;box-shadow:inset 3px 0 var(--green)}
 article button.active:after{content:'';position:absolute;left:0;bottom:0;height:3px;background:#287763;width:var(--progress)}
 #status{position:absolute;bottom:-30px;background:#fff3d6;padding:4px 10px;border-radius:3px;align-self:center}
 #status:empty{display:none}
+#loading,main noscript p{display:grid;place-items:center;gap:14px;text-align:center;color:var(--muted);padding:70px 20px}
+#loading:before{content:'';width:34px;height:34px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--green);animation:loadspin 1s linear infinite}
+#loading.error:before{display:none}
+@keyframes loadspin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#loading:before{animation:none}}
 @media(max-width:900px){.focus small{display:none}main{padding:10px 5px 60px}.controls{padding:10px 12px}.transport{gap:7px}.focus button{padding:6px 9px}}
 @media(max-width:650px){header{padding:14px}nav{gap:12px}.transport{flex-wrap:wrap;justify-content:space-between}#seek{order:6;flex-basis:100%;margin:0}#jump{width:122px}#time{font-size:12px}.focus{gap:4px}.focus button{font-size:12px;padding:6px}.focus>span{display:none}.buttons{gap:0}.buttons button{padding:5px}#play{width:35px;height:35px}.controls{gap:7px;padding:8px}label{font-size:12px}article{margin-bottom:9px}}
 </style>
@@ -70,7 +75,7 @@ article button.active:after{content:'';position:absolute;left:0;bottom:0;height:
 <span id="measure"></span>
 <select id="jump" aria-label="Jump to section"></select>
 </div>
-<div class="focus" role="group" aria-label="Focus a part to lower the others by six decibels">
+<div class="focus" role="group" aria-label="Focus a part to lower the others by ten decibels">
 <span>Focus</span>
 <button aria-pressed="true">Full mix</button>
 <button>Soprano<small>Sibella</small></button>
@@ -83,7 +88,7 @@ article button.active:after{content:'';position:absolute;left:0;bottom:0;height:
 <div role="status" id="status"></div>
 </div>
 </aside>
-<main aria-label="Click any measure to seek"></main>
+<main aria-label="Click any measure to seek" aria-busy="true"><p id="loading" role="status">Loading the score…</p><noscript><p>JavaScript is needed to show the score and play the parts.</p></noscript></main>
 <footer style="text-align:center;padding:0 15px 36px;color:var(--muted);font-size:13px">Sibella by NegaiUta &nbsp; · &nbsp; JYOZE GLASS by JOEZCafe &nbsp; · &nbsp; Arpasing configuration by ryankun12</footer>
 <script>
 'use strict';
@@ -102,6 +107,7 @@ async function gunzip(s){
 }
 async function loadScore(){
   document.querySelector('main').innerHTML=new TextDecoder().decode(await gunzip(data.score));
+  document.querySelector('main').removeAttribute('aria-busy');
   bars=data.boxes.map(([page,x,y,w,h],i)=>{
     const el=document.createElement('button');
     el.title='Bar '+(i+1);
@@ -125,10 +131,10 @@ let selected=-1,ctx,gains=[],sources=[],buffers,playing=false,position=0,start=0
 function setFocus(index){
   selected=index;
   focus.forEach((el,i)=>el.setAttribute('aria-pressed',i-1===index));
-  gains.forEach((g,i)=>g.gain.setTargetAtTime(index<0||i===index?1:10**(-6/20),ctx.currentTime,.018));
+  gains.forEach((g,i)=>g.gain.setTargetAtTime(index<0||i===index?1:10**(-10/20),ctx.currentTime,.018));
 }
 focus.forEach((el,i)=>{
-  el.title=i?'Bring out '+el.firstChild.textContent+' · Other parts −6 dB':'All parts at normal level';
+  el.title=i?'Bring out '+el.firstChild.textContent+' · Other parts −10 dB':'All parts at normal level';
   el.onclick=()=>setFocus(selected===i-1?-1:i-1);
 });
 setFocus(-1);
@@ -142,7 +148,7 @@ async function loadAudio(){
   gains=data.pan.map((p,i)=>{
     const g=ctx.createGain(),pan=ctx.createStereoPanner();
     pan.pan.value=(p-64)/64;g.connect(pan).connect(ctx.destination);
-    g.gain.value=selected<0||i===selected?1:10**(-6/20);
+    g.gain.value=selected<0||i===selected?1:10**(-10/20);
     return g;
   });
   $('status').textContent='';
@@ -220,7 +226,11 @@ function animate(){
   }
   requestAnimationFrame(animate);
 }
-loadScore().then(()=>{draw();animate()}).catch(e=>$('status').textContent='Score failed to load. '+e.message);
+loadScore().then(()=>{draw();animate()}).catch(e=>{
+  const m=$('loading'),msg='Score failed to load. '+e.message;
+  document.querySelector('main').removeAttribute('aria-busy');
+  if(m){m.classList.add('error');m.textContent=msg}else $('status').textContent=msg;
+});
 </script>
 </body>
 </html>
